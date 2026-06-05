@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>תהליך מחנק – צוות שער</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #238636;
+      --accent-hover: #2ea043;
+      --blue: #1f6feb;
+      --yellow: #d29922;
+      --purple: #a371f7;
+      --orange: #f0883e;
+      --red: #da3633;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      direction: rtl;
+    }
+
+    /* ─── Header ─── */
+    header {
+      background: linear-gradient(135deg, #0d1117 0%, #1a2332 100%);
+      border-bottom: 2px solid var(--border);
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 24px rgba(0,0,0,.5);
+    }
+
+    .logo {
+      font-size: 2rem;
+      filter: drop-shadow(0 0 8px rgba(35,134,54,.6));
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: .5px;
+      background: linear-gradient(90deg, #fff 60%, #8b949e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      font-size: .85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    header .heads {
+      margin-top: 6px;
+      font-size: .8rem;
+      font-weight: 700;
+      color: #e3b341;
+    }
+
+    /* ─── Main ─── */
+    main {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ─── Category Cards ─── */
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    @media (max-width: 920px) {
+      .categories { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .categories { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 380px) {
+      .categories { grid-template-columns: 1fr; }
+    }
+
+    .cat-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cat-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .cat-btn.cat-1::before { background: radial-gradient(circle at 50% 0%, rgba(35,134,54,.15), transparent 70%); }
+    .cat-btn.cat-2::before { background: radial-gradient(circle at 50% 0%, rgba(31,111,235,.15), transparent 70%); }
+    .cat-btn.cat-3::before { background: radial-gradient(circle at 50% 0%, rgba(210,153,34,.15), transparent 70%); }
+    .cat-btn.cat-4::before { background: radial-gradient(circle at 50% 0%, rgba(163,113,247,.15), transparent 70%); }
+    .cat-btn.cat-5::before { background: radial-gradient(circle at 50% 0%, rgba(240,136,62,.15), transparent 70%); }
+
+    .cat-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    .cat-btn:hover::before { opacity: 1; }
+    .cat-btn.cat-1:hover { border-color: var(--accent); }
+    .cat-btn.cat-2:hover { border-color: var(--blue); }
+    .cat-btn.cat-3:hover { border-color: var(--yellow); }
+    .cat-btn.cat-4:hover { border-color: var(--purple); }
+    .cat-btn.cat-5:hover { border-color: var(--orange); }
+    .cat-btn.active.cat-1 { border-color: var(--accent); background: #0d2019; }
+    .cat-btn.active.cat-2 { border-color: var(--blue); background: #0d1a2e; }
+    .cat-btn.active.cat-3 { border-color: var(--yellow); background: #1e1a0d; }
+    .cat-btn.active.cat-4 { border-color: var(--purple); background: #18102b; }
+    .cat-btn.active.cat-5 { border-color: var(--orange); background: #2a1a0d; }
+
+    .cat-icon { font-size: 2.4rem; margin-bottom: 12px; display: block; }
+    .cat-title { font-size: 1.05rem; font-weight: 700; }
+    .cat-sub { font-size: .78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .cat-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .4px;
+    }
+
+    .cat-1 .cat-badge { background: rgba(35,134,54,.25); color: #3fb950; }
+    .cat-2 .cat-badge { background: rgba(31,111,235,.25); color: #58a6ff; }
+    .cat-3 .cat-badge { background: rgba(210,153,34,.25); color: #e3b341; }
+    .cat-4 .cat-badge { background: rgba(163,113,247,.25); color: #c8a6ff; }
+    .cat-5 .cat-badge { background: rgba(240,136,62,.25); color: #f0a868; }
+
+    /* ─── Panels ─── */
+    .panel {
+      display: none;
+      animation: fadeIn .25s ease;
+    }
+
+    .panel.active { display: block; }
+
+    @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .panel-header h2 { font-size: 1.35rem; font-weight: 800; }
+    .panel-header .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green { background: var(--accent); }
+    .dot-blue  { background: var(--blue); }
+    .dot-yellow{ background: var(--yellow); }
+    .dot-purple{ background: var(--purple); }
+    .dot-orange{ background: var(--orange); }
+
+    /* ─── Team ─── */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 3px solid var(--orange);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .member-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(240,136,62,.18);
+      border: 1px solid rgba(240,136,62,.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .member-name { font-weight: 700; font-size: .95rem; }
+
+    /* ─── Panel 1: Sanadas ─── */
+    .cat-photo {
+      width: 100%;
+      height: 90px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .cat-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sketch-photo {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .sketch-photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .sketch-photo.has-img .sketch-placeholder { display: none; }
+
+    .sketch-placeholder {
+      padding: 60px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .sketch-placeholder .ph-icon { font-size: 3rem; display: block; margin-bottom: 14px; opacity: .6; }
+    .sketch-placeholder p { font-size: .92rem; }
+
+    .progress-bar-wrap {
+      background: var(--surface2);
+      border-radius: 99px;
+      height: 8px;
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #3fb950);
+      border-radius: 99px;
+      transition: width .4s ease;
+    }
+
+    .progress-label {
+      font-size: .8rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* ─── Sanadas sub-tabs ─── */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .subtab {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 99px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .88rem;
+      font-weight: 700;
+      transition: all .15s;
+    }
+
+    .subtab:hover { border-color: var(--accent); color: var(--text); }
+    .subtab.active {
+      background: rgba(35,134,54,.18);
+      border-color: var(--accent);
+      color: #3fb950;
+    }
+
+    .team-subtabs .subtab:hover { border-color: var(--orange); }
+    .team-subtabs .subtab.active {
+      background: rgba(240,136,62,.18);
+      border-color: var(--orange);
+      color: #f0a868;
+    }
+
+    .sanada-empty {
+      padding: 20px 18px;
+      color: var(--text-muted);
+      font-size: .85rem;
+      font-style: italic;
+    }
+
+    .grp-edit {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: .82rem;
+      transition: all .15s;
+      margin-right: 8px;
+    }
+
+    .grp-edit:hover, .grp-edit.active { border-color: var(--accent); color: #3fb950; }
+
+    .grp-edit-area {
+      padding: 0 18px 16px;
+    }
+
+    .grp-edit-area label {
+      display: block;
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin: 4px 0 6px;
+      font-weight: 600;
+    }
+
+    .grp-edit-area textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: monospace;
+      font-size: .85rem;
+      padding: 10px 14px;
+      resize: vertical;
+      outline: none;
+      direction: rtl;
+    }
+
+    .grp-edit-area textarea:focus { border-color: var(--accent); }
+
+    .sanada-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .sanada-group-header {
+      padding: 14px 18px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .sanada-group-header .grp-title { margin-left: auto; }
+
+    .sanada-group-header .size-tag {
+      background: rgba(35,134,54,.2);
+      color: #3fb950;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    .sanada-items { padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* ─── Tidy size rows ─── */
+    .size-rows { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    .size-row {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: all .15s;
+    }
+
+    .size-row.done { border-color: var(--accent); background: #0d2019; }
+
+    .size-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .size-row-label { font-weight: 800; font-size: 1.05rem; letter-spacing: .3px; }
+
+    .size-row-count {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .size-row.done .size-row-count { color: #3fb950; border-color: var(--accent); }
+
+    .size-row-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .unit-dot {
+      width: 40px;
+      height: 40px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: .95rem;
+      transition: all .15s;
+    }
+
+    .unit-dot:hover { border-color: var(--accent); color: var(--text); }
+
+    .unit-dot.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .sanada-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all .15s;
+      user-select: none;
+      font-size: .88rem;
+    }
+
+    .sanada-item:hover { border-color: var(--accent); background: #0d2019; }
+    .sanada-item.checked { border-color: var(--accent); background: #0d2019; }
+    .sanada-item.checked .check-box { background: var(--accent); border-color: var(--accent); }
+    .sanada-item.checked .check-box::after { opacity: 1; }
+
+    .check-box {
+      width: 22px; height: 22px;
+      border: 2px solid var(--border);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+
+    .check-box::after {
+      content: '✓';
+      font-size: .9rem;
+      color: #fff;
+      opacity: 0;
+      transition: opacity .15s;
+      font-weight: 700;
+    }
+
+    .sanada-item-label { font-weight: 600; }
+    .sanada-item-num { color: var(--text-muted); font-size: .78rem; }
+
+    .reset-btn {
+      margin-top: 18px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-size: .82rem;
+      font-family: inherit;
+      transition: all .15s;
+    }
+
+    .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* ─── Panel 2: Bosim ─── */
+    .info-box {
+      background: rgba(31,111,235,.08);
+      border: 1px solid rgba(31,111,235,.25);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: .85rem;
+      color: #58a6ff;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .info-box .info-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+    .boss-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .boss-table th {
+      background: var(--surface2);
+      padding: 14px 18px;
+      text-align: right;
+      font-size: .82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .boss-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: .9rem;
+    }
+
+    .boss-table tr:last-child td { border-bottom: none; }
+    .boss-table tr:hover td { background: var(--surface2); }
+
+    .boss-table .net-name { font-weight: 700; color: #58a6ff; }
+
+    .boss-table .dim-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: .85rem;
+      color: var(--text);
+      display: inline-block;
+    }
+
+    .placeholder-row td {
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 30px;
+    }
+
+    /* ─── Panel 3: Work Days ─── */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 600px) {
+      .week-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 8px;
+      text-align: center;
+      transition: all .15s;
+    }
+
+    .day-card.has-work {
+      border-color: var(--yellow);
+      background: #1a1500;
+    }
+
+    .day-name { font-size: .78rem; color: var(--text-muted); margin-bottom: 6px; }
+    .day-name-he { font-size: .95rem; font-weight: 700; }
+    .day-hours {
+      margin-top: 8px;
+      font-size: .72rem;
+      color: #e3b341;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .day-no-work { font-size: .7rem; color: var(--text-muted); margin-top: 8px; }
+
+    .work-sessions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .work-summary { margin-bottom: 20px; }
+
+    .session-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-right: 3px solid var(--yellow);
+    }
+
+    .session-row.pending {
+      border-right-color: var(--border);
+      opacity: .85;
+    }
+
+    .s-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .s-task {
+      font-size: .98rem;
+      font-weight: 600;
+      line-height: 1.5;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-radius: 8px;
+      border-right: 2px solid rgba(210,153,34,.4);
+    }
+
+    .session-row.pending .s-task {
+      font-weight: 500;
+      color: var(--text-muted);
+      border-right-color: var(--border);
+    }
+
+    .s-resp {
+      margin-right: auto;
+      font-size: .8rem;
+      color: var(--text-muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .s-date-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 90px;
+    }
+
+    .session-row .s-date { font-weight: 800; font-size: 1.15rem; }
+    .session-row .s-dayname { font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .s-times { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .session-row .s-time {
+      background: rgba(210,153,34,.15);
+      border: 1px solid rgba(210,153,34,.3);
+      color: #e3b341;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: .9rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .session-row .s-time.s-pending {
+      background: var(--surface2);
+      border-color: var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+    }
+
+    .session-row .s-note { font-size: .82rem; color: var(--text-muted); margin-right: auto; text-align: left; }
+
+    /* ─── Edit Mode ─── */
+    .edit-toggle {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-size: .82rem;
+      font-family: inherit;
+      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .edit-toggle:hover { border-color: var(--blue); color: #58a6ff; }
+    .edit-toggle.active { border-color: var(--blue); color: #58a6ff; background: rgba(31,111,235,.1); }
+
+    .edit-area {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .edit-area.visible { display: block; animation: fadeIn .2s; }
+
+    .edit-area label { display: block; font-size: .8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+
+    .edit-area textarea,
+    .edit-area input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: monospace;
+      font-size: .85rem;
+      padding: 10px 14px;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s;
+      direction: rtl;
+    }
+
+    .edit-area textarea:focus,
+    .edit-area input:focus { border-color: var(--blue); }
+
+    .save-btn {
+      margin-top: 10px;
+      background: var(--blue);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 20px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-family: inherit;
+      font-weight: 700;
+      transition: background .15s;
+    }
+
+    .save-btn:hover { background: #388bfd; }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">⛩️</div>
+  </div>
+  <div>
+    <h1>תהליך מחנק – צוות שער</h1>
+    <p>ניהול ציוד, מידות ולוח עבודה</p>
+    <p class="heads">👑 ראשי הצוות: גורין וסנסל</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ─── Category Buttons ─── -->
+  <div class="categories">
+    <button class="cat-btn cat-1" onclick="showPanel('sanadas')">
+      <div class="cat-photo"><img src="sanadas.png" alt="סנאדות" loading="lazy" /></div>
+      <div class="cat-title">סנאדות</div>
+      <div class="cat-sub">צ'קליסט מידות וכמויות</div>
+      <div class="cat-badge" id="sanadas-badge">טעינה...</div>
+    </button>
+    <button class="cat-btn cat-2" onclick="showPanel('bosim')">
+      <span class="cat-icon">📐</span>
+      <div class="cat-title">מידות בוסים לרשתות</div>
+      <div class="cat-sub">טבלת מפרטים</div>
+      <div class="cat-badge">ניהול מידות</div>
+    </button>
+    <button class="cat-btn cat-3" onclick="showPanel('work')">
+      <span class="cat-icon">📅</span>
+      <div class="cat-title">ימי עבודה</div>
+      <div class="cat-sub">לוח זמנים ושעות</div>
+      <div class="cat-badge">12 ימים מתוזמנים</div>
+    </button>
+    <button class="cat-btn cat-4" onclick="showPanel('sketch')">
+      <span class="cat-icon">🎨</span>
+      <div class="cat-title">סקאצאפ</div>
+      <div class="cat-sub">תמונת התכנון</div>
+      <div class="cat-badge">תרשים המבנה</div>
+    </button>
+    <button class="cat-btn cat-5" onclick="showPanel('team')">
+      <span class="cat-icon">💪</span>
+      <div class="cat-title">צוות</div>
+      <div class="cat-sub">חברי הצוות</div>
+      <div class="cat-badge" id="team-badge">רשימת שמות</div>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════
+       Panel 1 – Sanadas
+  ═══════════════════════════════ -->
+  <div class="panel" id="panel-sanadas">
+    <div class="panel-header">
+      <div class="dot dot-green"></div>
+      <h2>סנאדות</h2>
+    </div>
+
+    <div class="subtabs" id="sanada-subtabs"></div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0 מתוך 0 נמצאו</div>
+
+    <div id="sanadas-list"></div>
+
+    <button class="reset-btn" onclick="resetSection()">🔄 אפס סימונים במדור זה</button>
+  </div>
+
+  <!-- ═══════════════════════════════
+       Panel 2 – Bosim
+  ═══════════════════════════════ -->
+  <div class="panel" id="panel-bosim">
+    <div class="panel-header">
+      <div class="dot dot-blue"></div>
+      <h2>מידות בוסים לרשתות</h2>
+    </div>
+
+    <div class="info-box">
+      <span class="info-icon">ℹ️</span>
+      <span>הטבלה מתעדת את מידות הבוסים לכל רשת. לחץ על <strong>ערוך</strong> כדי להוסיף או לשנות מידות.</span>
+    </div>
+
+    <table class="boss-table" id="boss-table">
+      <thead>
+        <tr>
+          <th>שם הרשת</th>
+          <th>קוטר הבוס</th>
+          <th>אורך</th>
+          <th>הערות</th>
+        </tr>
+      </thead>
+      <tbody id="boss-tbody">
+        <tr class="placeholder-row">
+          <td colspan="4">⬆ הוסף מידות בוסים – לחץ על "ערוך"</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:16px;">
+      <button class="edit-toggle" id="boss-edit-btn" onclick="toggleBossEdit()">✏️ ערוך מידות</button>
+    </div>
+
+    <div class="edit-area" id="boss-edit-area">
+      <label>הזן נתונים (שורה לכל רשת – פורמט: שם|קוטר|אורך|הערות)</label>
+      <textarea id="boss-input" rows="8" placeholder="רשת ראשית|48mm|120cm|עמוד עץ
+רשת שנייה|52mm|100cm|עמוד ברזל"></textarea>
+      <button class="save-btn" onclick="saveBoss()">💾 שמור</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       Panel 3 – Work Days
+  ═══════════════════════════════ -->
+  <div class="panel" id="panel-work">
+    <div class="panel-header">
+      <div class="dot dot-yellow"></div>
+      <h2>ימי עבודה – מחנק</h2>
+    </div>
+
+    <div class="work-summary" id="work-summary"></div>
+
+    <div class="work-sessions" id="work-sessions"></div>
+
+    <div style="margin-top:16px;">
+      <button class="edit-toggle" id="work-edit-btn" onclick="toggleWorkEdit()">✏️ ערוך לוח עבודה</button>
+    </div>
+
+    <div class="edit-area" id="work-edit-area">
+      <label>הזן ימי עבודה (שורה לכל יום – פורמט: תאריך|יום|שעות|משימה|אחראי)</label>
+      <textarea id="work-input" rows="10" placeholder="6.6|שבת|18:30-21:30|בניית 2 הרשתות הגדולות של הראש|מאיה ועדן
+23.6|שלישי|16:00-17:30, 19:00-21:00|ידיים + קוביות + טרפז|מאיה ועדן
+1.7-2.7|||לשמור ימים פנויים|מאיה ועדן"></textarea>
+      <button class="save-btn" onclick="saveWork()">💾 שמור</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       Panel 4 – SketchUp
+  ═══════════════════════════════ -->
+  <div class="panel" id="panel-sketch">
+    <div class="panel-header">
+      <div class="dot dot-purple"></div>
+      <h2>סקאצאפ – תכנון המבנה</h2>
+    </div>
+
+    <div class="sketch-photo">
+      <img src="sketchup.png" alt="סקאצאפ – תכנון המבנה"
+           onload="this.parentNode.classList.add('has-img')"
+           onerror="this.style.display='none'" />
+      <div class="sketch-placeholder">
+        <span class="ph-icon">🎨</span>
+        <p>התמונה של הסקאצאפ תתווסף כאן ברגע שתשלח אותה.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       Panel 5 – Team
+  ═══════════════════════════════ -->
+  <div class="panel" id="panel-team">
+    <div class="panel-header">
+      <div class="dot dot-orange"></div>
+      <h2>💪 צוות</h2>
+    </div>
+
+    <div class="subtabs team-subtabs" id="team-subtabs"></div>
+
+    <div class="team-grid" id="team-grid"></div>
+
+    <div style="margin-top:4px;">
+      <button class="edit-toggle" id="team-edit-btn" onclick="toggleTeamEdit()">✏️ ערוך רשימה</button>
+    </div>
+
+    <div class="edit-area" id="team-edit-area">
+      <label id="team-edit-label">הזן שמות (שם אחד בכל שורה)</label>
+      <textarea id="team-input" rows="8" placeholder="שם 1
+שם 2"></textarea>
+      <button class="save-btn" onclick="saveTeam()">💾 שמור</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ────────────────────────────────────────
+// SANADAS  (sub-sections: cards + 2 connections)
+// ────────────────────────────────────────
+const SANADA_SECTIONS = [
+  { id: 'cards', label: '🃏 קלפים' },
+  { id: 'conn1', label: "🔗 חיבורים א'" },
+  { id: 'conn2', label: "🔗 חיבורים ב'" },
+];
+
+// Structure: each section -> array of groups; each group -> {title, items:[{size,need}]}
+const DEFAULT_SANADA = {
+  cards: [
+    { title: 'קלף 1', items: [
+      { size: '4 מ\'',    need: 4 },
+      { size: '5.66 מ\'', need: 2 },
+    ] },
+    { title: 'קלף 2', items: [
+      { size: '4 מ\'',    need: 5 },
+      { size: '5.66 מ\'', need: 2 },
+    ] },
+    { title: 'קלף 3', items: [
+      { size: '2 מ\'',    need: 4 },
+      { size: '2.83 מ\'', need: 2 },
+    ] },
+  ],
+  conn1: [ { title: "חיבורים א'", items: [
+    { size: '5.65 מ\'', need: 6 },
+    { size: '4 מ\'',    need: 2 },
+  ] } ],
+  conn2: [ { title: "חיבורים ב'", items: [
+    { size: '2.83 מ\'', need: 2 },
+    { size: '2 מ\'',    need: 2 },
+  ] } ],
+};
+
+let sanadaData = {};
+let checked = {};          // checked[`${sec}|${gi}|${ii}|${u}`] = true
+let activeSec = 'cards';
+let editingKey = null;     // `${sec}|${gi}` of group being edited
+
+function loadState() {
+  try {
+    const d = localStorage.getItem('sanada_data_v2');
+    sanadaData = d ? JSON.parse(d) : JSON.parse(JSON.stringify(DEFAULT_SANADA));
+  } catch(e) { sanadaData = JSON.parse(JSON.stringify(DEFAULT_SANADA)); }
+  try {
+    const c = localStorage.getItem('sanada_checked_v2');
+    if (c) checked = JSON.parse(c);
+  } catch(e) {}
+}
+
+function saveData()    { localStorage.setItem('sanada_data_v2', JSON.stringify(sanadaData)); }
+function saveChecked() { localStorage.setItem('sanada_checked_v2', JSON.stringify(checked)); }
+
+function showSanadaSec(sec) {
+  activeSec = sec;
+  editingKey = null;
+  renderSanadas();
+}
+
+function toggleUnit(sec, gi, ii, u) {
+  const key = `${sec}|${gi}|${ii}|${u}`;
+  if (checked[key]) delete checked[key]; else checked[key] = true;
+  saveChecked();
+  renderSanadas();
+  updateBadge();
+}
+
+function toggleGroupEdit(sec, gi) {
+  const key = `${sec}|${gi}`;
+  editingKey = (editingKey === key) ? null : key;
+  renderSanadas();
+}
+
+function saveGroupEdit(sec, gi) {
+  const raw = document.getElementById('grp-input').value.trim();
+  sanadaData[sec][gi].items = raw.split('\n').filter(l => l.trim()).map(line => {
+    const parts = line.split('|').map(p => p.trim());
+    return { size: parts[0] || '', need: Math.max(1, parseInt(parts[1], 10) || 1) };
+  });
+  saveData();
+  editingKey = null;
+  renderSanadas();
+  updateBadge();
+}
+
+function resetSection() {
+  if (!confirm('לאפס את כל הסימונים במדור הנוכחי?')) return;
+  Object.keys(checked).forEach(k => { if (k.startsWith(activeSec + '|')) delete checked[k]; });
+  saveChecked();
+  renderSanadas();
+  updateBadge();
+}
+
+function groupStats(sec, gi, group) {
+  let total = 0, found = 0;
+  group.items.forEach((it, ii) => {
+    for (let u = 0; u < it.need; u++) {
+      total++;
+      if (checked[`${sec}|${gi}|${ii}|${u}`]) found++;
+    }
+  });
+  return { total, found };
+}
+
+function renderSubtabs() {
+  const bar = document.getElementById('sanada-subtabs');
+  bar.innerHTML = SANADA_SECTIONS.map(s =>
+    `<button class="subtab ${s.id === activeSec ? 'active' : ''}" onclick="showSanadaSec('${s.id}')">${s.label}</button>`
+  ).join('');
+}
+
+function renderSanadas() {
+  renderSubtabs();
+  const list = document.getElementById('sanadas-list');
+  const groups = sanadaData[activeSec] || [];
+  let secTotal = 0, secFound = 0;
+
+  list.innerHTML = groups.map((group, gi) => {
+    const { total, found } = groupStats(activeSec, gi, group);
+    secTotal += total; secFound += found;
+
+    let body;
+    if (!group.items.length) {
+      body = `<div class="sanada-empty">אין מידות עדיין – לחץ ✏️ להוספה (פורמט: מידה | כמות)</div>`;
+    } else {
+      body = `<div class="size-rows">` + group.items.map((it, ii) => {
+        let f = 0;
+        const dots = Array.from({ length: it.need }, (_, u) => {
+          const ck = !!checked[`${activeSec}|${gi}|${ii}|${u}`];
+          if (ck) f++;
+          return `<button class="unit-dot ${ck ? 'checked' : ''}" onclick="toggleUnit('${activeSec}',${gi},${ii},${u})">${ck ? '✓' : (u + 1)}</button>`;
+        }).join('');
+        const done = f === it.need;
+        return `<div class="size-row ${done ? 'done' : ''}">
+          <div class="size-row-head">
+            <span class="size-row-label">${it.need} × ${it.size}</span>
+            <span class="size-row-count">${f}/${it.need}</span>
+          </div>
+          <div class="size-row-checks">${dots}</div>
+        </div>`;
+      }).join('') + `</div>`;
+    }
+
+    const editing = editingKey === `${activeSec}|${gi}`;
+    const editArea = editing ? `
+      <div class="grp-edit-area">
+        <label>מידות (שורה לכל מידה – פורמט: מידה | כמות)</label>
+        <textarea id="grp-input" rows="5" placeholder="60 ס&quot;מ | 4&#10;1.2 מ' | 8">${group.items.map(it => `${it.size} | ${it.need}`).join('\n')}</textarea>
+        <button class="save-btn" onclick="saveGroupEdit('${activeSec}',${gi})">💾 שמור</button>
+      </div>` : '';
+
+    return `<div class="sanada-group">
+      <div class="sanada-group-header">
+        <span class="grp-title">${group.title}</span>
+        <span class="size-tag">${found}/${total} נמצאו</span>
+        <button class="grp-edit ${editing ? 'active' : ''}" onclick="toggleGroupEdit('${activeSec}',${gi})">✏️</button>
+      </div>
+      ${body}
+      ${editArea}
+    </div>`;
+  }).join('');
+
+  const pct = secTotal ? Math.round((secFound / secTotal) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const secLabel = (SANADA_SECTIONS.find(s => s.id === activeSec) || {}).label || '';
+  document.getElementById('progress-label').textContent =
+    `${secLabel}: ${secFound} מתוך ${secTotal} נמצאו (${pct}%)`;
+}
+
+function updateBadge() {
+  const badge = document.getElementById('sanadas-badge');
+  let total = 0, found = 0;
+  SANADA_SECTIONS.forEach(s => {
+    (sanadaData[s.id] || []).forEach((group, gi) => {
+      const st = groupStats(s.id, gi, group);
+      total += st.total; found += st.found;
+    });
+  });
+  badge.textContent = total ? `${found}/${total} נמצאו` : 'אין מידות';
+}
+
+// ────────────────────────────────────────
+// BOSS TABLE
+// ────────────────────────────────────────
+let bossData = [];
+
+function loadBoss() {
+  try {
+    const s = localStorage.getItem('boss_data');
+    if (s) bossData = JSON.parse(s);
+  } catch(e) {}
+}
+
+function saveBoss() {
+  const raw = document.getElementById('boss-input').value.trim();
+  bossData = raw.split('\n').filter(l => l.trim()).map(line => {
+    const parts = line.split('|').map(p => p.trim());
+    return { name: parts[0] || '', diameter: parts[1] || '', length: parts[2] || '', note: parts[3] || '' };
+  });
+  localStorage.setItem('boss_data', JSON.stringify(bossData));
+  renderBoss();
+  toggleBossEdit();
+}
+
+function renderBoss() {
+  const tbody = document.getElementById('boss-tbody');
+  if (!bossData.length) {
+    tbody.innerHTML = `<tr class="placeholder-row"><td colspan="4">⬆ הוסף מידות בוסים – לחץ על "ערוך"</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = bossData.map(r => `
+    <tr>
+      <td class="net-name">${r.name}</td>
+      <td><span class="dim-badge">${r.diameter}</span></td>
+      <td><span class="dim-badge">${r.length}</span></td>
+      <td style="color:var(--text-muted);font-size:.82rem;">${r.note}</td>
+    </tr>
+  `).join('');
+}
+
+function toggleBossEdit() {
+  const area = document.getElementById('boss-edit-area');
+  const btn  = document.getElementById('boss-edit-btn');
+  const open = area.classList.toggle('visible');
+  btn.classList.toggle('active', open);
+  if (open) {
+    document.getElementById('boss-input').value = bossData.map(r =>
+      [r.name, r.diameter, r.length, r.note].join('|')
+    ).join('\n');
+  }
+}
+
+// ────────────────────────────────────────
+// WORK DAYS  (date-based schedule)
+// ────────────────────────────────────────
+const DEFAULT_WORK = [
+  { date: '2.6',     day: 'שלישי', times: '14:00-16:30', task: 'קטיף בוסים', resp: 'מאיה ועדן' },
+  { date: '6.6',     day: 'שבת',   times: '18:30-21:30', task: 'בניית 2 הרשתות הגדולות של הראש + 2 רשתות גוף', resp: 'מאיה ועדן' },
+  { date: '11.6',    day: 'חמישי', times: '18:00-21:00', task: 'בניית 2 הרשתות הבינוניות של הראש + 2 רשתות גוף', resp: 'מאיה ועדן' },
+  { date: '13.6',    day: 'שבת',   times: '18:00-21:00', task: 'בניית 2 הרשתות הקטנות של הראש + 2 רשתות גוף', resp: 'מאיה ועדן' },
+  { date: '14.6',    day: 'ראשון', times: '18:30-21:30', task: 'חיבור הראש כולו', resp: 'מאיה ועדן' },
+  { date: '16.6',    day: 'שלישי', times: '19:00-21:00', task: 'יציאות וסיום ראש + חיבור שליש גוף ראשון', resp: 'מאיה ועדן' },
+  { date: '17.6',    day: 'רביעי', times: '19:00-21:00', task: '5 רשתות גוף וחיבור שליש שני', resp: 'מאיה ועדן' },
+  { date: '21.6',    day: 'ראשון', times: '17:00-21:00', task: '5 רשתות וחיבור שליש אחרון', resp: 'מאיה ועדן' },
+  { date: '23.6',    day: 'שלישי', times: '16:00-17:30, 19:00-21:00', task: 'ידיים + קוביות + טרפז', resp: 'מאיה ועדן' },
+  { date: '25.6',    day: 'חמישי', times: '17:00-21:00', task: 'רגליים + קוביות', resp: 'מאיה ועדן' },
+  { date: '27.6',    day: 'שבת',   times: '16:00-20:00', task: 'הוצאת סנאדות', resp: 'מאיה ועדן' },
+  { date: '28.6',    day: 'ראשון', times: '18:00-20:00', task: 'בניית התפוח אדמה · השלמות וספירת ציוד · העמסת ציוד', resp: 'מאיה ועדן' },
+  { date: '1.7-2.7', day: '',      times: '',            task: 'לשמור ימים פנויים, נעדכן שעות בהמשך', resp: 'מאיה ועדן' },
+];
+
+let workData = [];
+
+function loadWork() {
+  try {
+    const s = localStorage.getItem('work_data_v3');
+    workData = s ? JSON.parse(s) : DEFAULT_WORK.slice();
+  } catch(e) { workData = DEFAULT_WORK.slice(); }
+}
+
+function saveWork() {
+  const raw = document.getElementById('work-input').value.trim();
+  workData = raw.split('\n').filter(l => l.trim()).map(line => {
+    const parts = line.split('|').map(p => p.trim());
+    return { date: parts[0] || '', day: parts[1] || '', times: parts[2] || '', task: parts[3] || '', resp: parts[4] || '' };
+  });
+  localStorage.setItem('work_data_v3', JSON.stringify(workData));
+  renderWork();
+  toggleWorkEdit();
+}
+
+function renderWork() {
+  // Summary
+  const summary = document.getElementById('work-summary');
+  const realDays = workData.filter(w => w.times);
+  const pending  = workData.filter(w => !w.times).length;
+  summary.innerHTML = `<div class="info-box" style="background:rgba(210,153,34,.08);border-color:rgba(210,153,34,.3);color:#e3b341;">
+    <span class="info-icon">📅</span>
+    <span><strong>${realDays.length}</strong> ימי עבודה מתוזמנים${pending ? ` · <strong>${pending}</strong> ממתינים לעדכון שעות` : ''}</span>
+  </div>`;
+
+  // Sessions list
+  const list = document.getElementById('work-sessions');
+  if (!workData.length) {
+    list.innerHTML = `<div class="info-box"><span class="info-icon">📅</span><span>לא הוזנו ימי עבודה עדיין. לחץ על "ערוך" כדי להוסיף.</span></div>`;
+    return;
+  }
+  list.innerHTML = workData.map(w => {
+    const pending = !w.times;
+    const timeChips = pending
+      ? `<span class="s-time s-pending">⏳ נעדכן בהמשך</span>`
+      : w.times.split(',').map(t => `<span class="s-time">${t.trim()}</span>`).join('');
+    return `<div class="session-row ${pending ? 'pending' : ''}">
+      <div class="s-top">
+        <div class="s-date-wrap">
+          <span class="s-date">${w.date}</span>
+          ${w.day ? `<span class="s-dayname">${w.day}</span>` : ''}
+        </div>
+        <div class="s-times">${timeChips}</div>
+        ${w.resp ? `<span class="s-resp">👷 ${w.resp}</span>` : ''}
+      </div>
+      ${w.task ? `<div class="s-task">${w.task}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function toggleWorkEdit() {
+  const area = document.getElementById('work-edit-area');
+  const btn  = document.getElementById('work-edit-btn');
+  const open = area.classList.toggle('visible');
+  btn.classList.toggle('active', open);
+  if (open) {
+    document.getElementById('work-input').value = workData.map(w =>
+      [w.date, w.day, w.times, w.task, w.resp].join('|')
+    ).join('\n');
+  }
+}
+
+// ────────────────────────────────────────
+// TEAM
+// ────────────────────────────────────────
+const TEAM_SECTIONS = [
+  { id: 'team',   label: '💪 צוות',  icon: '💪' },
+  { id: 'course', label: '🎓 קורס', icon: '🎓' },
+];
+
+const DEFAULT_TEAM = {
+  team: [
+    'עומר קפלן', 'ניניו', 'גל ניצני', 'יהלי ביבס', 'מכלוף', 'ליאן',
+    'נועה י', 'עומר גורן', 'אורפייג', 'רונה', 'תמר כספי', 'גיא גיא',
+    'יהלי שרייבר', 'תאי', 'יהב מלול', 'הדר קרן', 'אייליה',
+  ],
+  course: [
+    'שירה אלקיים', 'בן אגמון', 'עדי שוורץ', 'מיכל תעיזי', 'עידו אורגד',
+  ],
+};
+
+let teamData = {};
+let activeTeamSec = 'team';
+
+function loadTeam() {
+  try {
+    const s = localStorage.getItem('team_data_v2');
+    teamData = s ? JSON.parse(s) : JSON.parse(JSON.stringify(DEFAULT_TEAM));
+  } catch(e) { teamData = JSON.parse(JSON.stringify(DEFAULT_TEAM)); }
+}
+
+function showTeamSec(sec) {
+  activeTeamSec = sec;
+  document.getElementById('team-edit-area').classList.remove('visible');
+  document.getElementById('team-edit-btn').classList.remove('active');
+  renderTeam();
+}
+
+function saveTeam() {
+  const raw = document.getElementById('team-input').value.trim();
+  teamData[activeTeamSec] = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  localStorage.setItem('team_data_v2', JSON.stringify(teamData));
+  renderTeam();
+  toggleTeamEdit();
+}
+
+function renderTeamSubtabs() {
+  document.getElementById('team-subtabs').innerHTML = TEAM_SECTIONS.map(s => {
+    const n = (teamData[s.id] || []).length;
+    return `<button class="subtab ${s.id === activeTeamSec ? 'active' : ''}" onclick="showTeamSec('${s.id}')">${s.label} (${n})</button>`;
+  }).join('');
+}
+
+function renderTeam() {
+  renderTeamSubtabs();
+  const grid = document.getElementById('team-grid');
+  const badge = document.getElementById('team-badge');
+  const list = teamData[activeTeamSec] || [];
+  const icon = (TEAM_SECTIONS.find(s => s.id === activeTeamSec) || {}).icon || '💪';
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="info-box" style="grid-column:1/-1;background:rgba(240,136,62,.08);border-color:rgba(240,136,62,.3);color:#f0a868;">
+      <span class="info-icon">${icon}</span><span>עדיין לא הוזנו שמות במדור זה. לחץ על "ערוך" כדי להוסיף.</span></div>`;
+  } else {
+    grid.innerHTML = list.map(name => `
+      <div class="member-card">
+        <div class="member-avatar">${icon}</div>
+        <span class="member-name">${name}</span>
+      </div>
+    `).join('');
+  }
+
+  const total = TEAM_SECTIONS.reduce((sum, s) => sum + (teamData[s.id] || []).length, 0);
+  badge.textContent = total ? `${total} חברי צוות` : 'רשימת שמות';
+}
+
+function toggleTeamEdit() {
+  const area  = document.getElementById('team-edit-area');
+  const btn   = document.getElementById('team-edit-btn');
+  const label = document.getElementById('team-edit-label');
+  const open  = area.classList.toggle('visible');
+  btn.classList.toggle('active', open);
+  if (open) {
+    const secLabel = (TEAM_SECTIONS.find(s => s.id === activeTeamSec) || {}).label || '';
+    label.textContent = `הזן שמות עבור "${secLabel}" (שם אחד בכל שורה)`;
+    document.getElementById('team-input').value = (teamData[activeTeamSec] || []).join('\n');
+  }
+}
+
+// ────────────────────────────────────────
+// PANEL SWITCHER
+// ────────────────────────────────────────
+let active = null;
+
+function showPanel(id) {
+  const panels = ['sanadas','bosim','work','sketch','team'];
+  const btns   = document.querySelectorAll('.cat-btn');
+
+  if (active === id) {
+    // toggle off
+    document.getElementById('panel-' + id).classList.remove('active');
+    btns.forEach(b => b.classList.remove('active'));
+    active = null;
+    return;
+  }
+
+  panels.forEach(p => document.getElementById('panel-' + p).classList.remove('active'));
+  btns.forEach(b => b.classList.remove('active'));
+
+  document.getElementById('panel-' + id).classList.add('active');
+  const idx = panels.indexOf(id);
+  if (idx !== -1) btns[idx].classList.add('active');
+
+  active = id;
+
+  document.getElementById('panel-' + id).scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────
+loadState();
+loadBoss();
+loadWork();
+loadTeam();
+renderSanadas();
+renderBoss();
+renderWork();
+renderTeam();
+updateBadge();
+</script>
+</body>
+</html>
